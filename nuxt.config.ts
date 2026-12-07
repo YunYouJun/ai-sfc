@@ -72,20 +72,21 @@ export default defineNuxtConfig({
   runtimeConfig: {
     // 登录扣云币：服务端把用户 access_token 转给统一 AI Runtime，模型和计价由服务端策略决定。
     aiRuntimeBaseUrl: process.env.NUXT_AI_RUNTIME_BASE_URL || '',
+    apiOrigin: process.env.NUXT_API_ORIGIN || process.env.NUXT_PUBLIC_API_ORIGIN || 'https://api.yunle.fun',
     costPerGeneration: 1, // 仅供余额 UI 展示「本次消耗」；权威扣费金额以 yunle 为准
     openaiApiKey: '',
     openaiBaseURL: 'https://api.deepseek.com/v1',
     openaiModel: 'deepseek-chat',
     public: {
+      apiOrigin: process.env.NUXT_PUBLIC_API_ORIGIN || 'https://api.yunle.fun',
+      authClientId: process.env.NUXT_PUBLIC_AUTH_CLIENT_ID || 'ai-sfc-web',
+      authOrigin: process.env.NUXT_PUBLIC_AUTH_ORIGIN || 'https://auth.yunle.fun',
+      // 留空时使用当前 origin 的 /auth/callback；该精确 URI 必须已注册在 auth.yunle.fun Client Registry。
+      authRedirectUri: process.env.NUXT_PUBLIC_AUTH_REDIRECT_URI || '',
       cloudbaseEnvId: 'yunlefun-8g7ybcxc7345c490',
-      // Publishable Key 可安全下发到浏览器，仅按 CloudBase 安全规则访问公开资源。
-      // 头像读取依赖它支持未登录访问；服务端 API Key/Secret 不得放在这里。
-      cloudbaseAccessKey: process.env.NUXT_PUBLIC_CLOUDBASE_ACCESS_KEY || '',
-      yunleSsoClientId: process.env.NUXT_PUBLIC_YUNLE_SSO_CLIENT_ID || 'ai-sfc-web',
-      yunleSsoExchangeUrl: process.env.NUXT_PUBLIC_YUNLE_SSO_EXCHANGE_URL || 'https://api.yunle.fun/sso-ticket',
-      yunleSsoOrigin: process.env.NUXT_PUBLIC_YUNLE_SSO_ORIGIN || 'https://www.yunle.fun',
-      // 留空时使用当前 origin 的根路径；该精确 URI 仍必须登记在 Provider Client Registry。
-      yunleSsoRedirectUri: process.env.NUXT_PUBLIC_YUNLE_SSO_REDIRECT_URI || '',
+      cloudbaseStoragePublicOrigin: process.env.NUXT_PUBLIC_CLOUDBASE_STORAGE_PUBLIC_ORIGIN
+        || 'https://7975-yunlefun-8g7ybcxc7345c490-1325586649.tcb.qcloud.la',
+      yunleSiteOrigin: process.env.NUXT_PUBLIC_YUNLE_SITE_ORIGIN || 'https://www.yunle.fun',
     },
   },
 
@@ -115,7 +116,7 @@ export default defineNuxtConfig({
     preset: process.env.CF_PAGES ? 'static' : undefined,
     prerender: {
       crawlLinks: false,
-      routes: ['/'],
+      routes: ['/', '/auth/callback'],
       ignore: ['/hi'],
     },
   },

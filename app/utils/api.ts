@@ -15,14 +15,14 @@ export interface ApiGenerateErr {
 export type ApiGenerateResult = ApiGenerateOk | ApiGenerateErr
 
 export interface WalletBalance {
-  /** 云币余额；未配置 CloudBase 或接口缺失时为 null */
+  /** 云币余额；未登录或接口不可用时为 null */
   balance: number | null
   costPerGeneration: number
 }
 
 /**
  * 生成春联（登录用户经服务端，按次扣云币）。
- * token 为 CloudBase access_token，bizId 为本次生成的幂等键。
+ * token 为 YunLeFun OIDC access_token，bizId 为本次生成的幂等键。
  */
 export async function apiGenerate(params: {
   prompt: string

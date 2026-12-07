@@ -1,6 +1,6 @@
 import { readProviderString } from '../../../app/utils/ai-provider'
+import { DEFAULT_YUNLE_API_ORIGIN, getAccountBalance } from '../../../packages/server/account'
 import { parseBearerToken } from '../../../packages/server/bearer'
-import { getCloudbaseBalance } from '../../../packages/server/cloudbase'
 
 /**
  * EdgeOne Pages Function：查云币余额（GET /api/wallet/balance）。
@@ -18,15 +18,17 @@ function json(data: unknown): Response {
 }
 
 export async function onRequest({ request, env }: EdgeContext): Promise<Response> {
-  const envId = readProviderString(env.NUXT_PUBLIC_CLOUDBASE_ENV_ID) || 'yunlefun-8g7ybcxc7345c490'
+  const apiOrigin = readProviderString(env.YUNLE_API_ORIGIN)
+    || readProviderString(env.NUXT_PUBLIC_API_ORIGIN)
+    || DEFAULT_YUNLE_API_ORIGIN
   const costPerGeneration = Math.max(1, Math.round(Number(env.NUXT_COST_PER_GENERATION) || 1))
 
   const token = parseBearerToken(request.headers.get('authorization'))
-  if (!envId || !token)
+  if (!token)
     return json({ balance: null, costPerGeneration })
 
   try {
-    const balance = await getCloudbaseBalance(envId, token)
+    const balance = await getAccountBalance(apiOrigin, token)
     return json({ balance, costPerGeneration })
   }
   catch {

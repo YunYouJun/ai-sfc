@@ -1,36 +1,23 @@
-import { describe, expect, it, vi } from 'vitest'
-import {
-  AVATAR_SIGNED_URL_TTL_SECONDS,
-  resolveAvatarUrl,
-} from '../app/utils/avatar'
+import { describe, expect, it } from 'vitest'
+import { toPublicAvatarUrl } from '../app/utils/avatar'
 
 describe('avatar helpers', () => {
-  it('应该刷新旧的 CloudBase 头像地址', async () => {
-    const bucket = '7975-yunlefun-8g7ybcxc7345c490-1325586649'
-    const legacyUrl = `https://${bucket}.tcb.qcloud.la/avatars/user-1.jpg`
-    const fileID = `cloud://yunlefun-8g7ybcxc7345c490.${bucket}/avatars/user-1.jpg`
-    const freshUrl = 'https://cdn.example.com/avatars/user-1.jpg?token=fresh'
-    const createSignedUrl = vi.fn().mockResolvedValue({
-      data: { signedUrl: freshUrl },
-    })
+  const envId = 'yunlefun-8g7ybcxc7345c490'
+  const bucket = '7975-yunlefun-8g7ybcxc7345c490-1325586649'
+  const publicOrigin = `https://${bucket}.tcb.qcloud.la`
 
-    await expect(resolveAvatarUrl(
-      legacyUrl,
-      'yunlefun-8g7ybcxc7345c490',
-      createSignedUrl,
-    )).resolves.toBe(freshUrl)
-    expect(createSignedUrl).toHaveBeenCalledWith(fileID, AVATAR_SIGNED_URL_TTL_SECONDS)
+  it('应该将 CloudBase fileID 同步解析为公开头像地址', () => {
+    const fileID = `cloud://${envId}.${bucket}/avatars/user-1.jpg`
+    expect(toPublicAvatarUrl(fileID, envId, publicOrigin)).toBe(`${publicOrigin}/avatars/user-1.jpg`)
   })
 
-  it('应该直接使用第三方头像地址', async () => {
-    const url = 'https://avatars.githubusercontent.com/u/1?v=4'
-    const createSignedUrl = vi.fn()
+  it('应该将带签名参数的旧 CloudBase 头像地址还原为公开地址', () => {
+    const legacyUrl = `https://${bucket}.tcb.qcloud.la/avatars/user-1.jpg?sign=stale`
+    expect(toPublicAvatarUrl(legacyUrl, envId, publicOrigin)).toBe(`${publicOrigin}/avatars/user-1.jpg`)
+  })
 
-    await expect(resolveAvatarUrl(
-      url,
-      'yunlefun-8g7ybcxc7345c490',
-      createSignedUrl,
-    )).resolves.toBe(url)
-    expect(createSignedUrl).not.toHaveBeenCalled()
+  it('应该直接使用第三方头像地址', () => {
+    const url = 'https://avatars.githubusercontent.com/u/1?v=4'
+    expect(toPublicAvatarUrl(url, envId, publicOrigin)).toBe(url)
   })
 })

@@ -4,7 +4,7 @@ import { apiGetBalance } from '~/utils'
 export const useWalletStore = defineStore('wallet', () => {
   const userStore = useUserStore()
 
-  /** 云币余额；null 表示未知（未登录 / 未配置 CloudBase / 接口缺失） */
+  /** 云币余额；null 表示未知（未登录 / 接口不可用） */
   const balance = shallowRef<number | null>(null)
   const costPerGeneration = shallowRef(1)
   const loading = shallowRef(false)
