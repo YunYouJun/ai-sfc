@@ -1,6 +1,7 @@
 import type { AuthStorage } from '@yunlefun/auth/client'
 import type { YunleUser } from '~/utils/yunle-sso'
 import { useStorage } from '@vueuse/core'
+import { isSilentAuthError } from '@yunlefun/auth/protocol'
 import { createBrowserAuthClient } from '@yunlefun/auth/session'
 import { acceptHMRUpdate, defineStore } from 'pinia'
 import { withTimeout } from '~/utils/promise-timeout'
@@ -85,6 +86,7 @@ export const useUserStore = defineStore('user', () => {
     postLogoutRedirectUri: () => new URL('/', window.location.origin).toString(),
     storage: createClientStorage(),
     storageKey: `${ns}:oidc-session`,
+    autoLogin: 'hint',
     stripPlaceholderEmail: true,
     allowLocalhostHttp: import.meta.dev,
     onChange: (next) => {
@@ -136,6 +138,11 @@ export const useUserStore = defineStore('user', () => {
 
     pendingSync = (async () => {
       if (!authClient.getSession()?.accessToken) {
+        const silent = await authClient.trySilentLogin()
+        if (silent) {
+          status.value = 'checking'
+          return null
+        }
         clearUser('anonymous')
         return null
       }
@@ -200,6 +207,10 @@ export const useUserStore = defineStore('user', () => {
     if (!result)
       throw new Error('登录回调参数缺失，请重新登录')
     if (!result.ok) {
+      if (result.silent && isSilentAuthError(result.error)) {
+        clearUser('anonymous')
+        return { redirect: result.returnTo || '/' }
+      }
       if (result.error === 'access_denied')
         throw new Error('已取消云乐坊登录授权')
       if (['transaction_expired', 'missing_transaction', 'state_mismatch'].includes(result.error))

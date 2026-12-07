@@ -22,7 +22,7 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@yunlefun/auth": "^0.1.0",
+    "@yunlefun/auth": "^0.2.0",
     "ofetch": "1.5.1",
     "pinyin-pro": "^3.28.1"
   },
