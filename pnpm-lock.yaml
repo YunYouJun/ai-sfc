@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@yunlefun/auth':
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.7.1
+        version: 0.7.1
       ofetch:
         specifier: 1.5.1
         version: 1.5.1
@@ -3109,8 +3109,11 @@ packages:
   '@xtuc/long@4.2.2':
     resolution: {integrity: sha512-NuHqBY1PB/D8xU6s/thBgOAiAP7HOYDQ32+BFZILJ8ivkUkAHQnWfn6WhL79Owj1qmUnoN/YPhktdIoucipkAQ==}
 
-  '@yunlefun/auth@0.2.0':
-    resolution: {integrity: sha512-mRB9kgJ6Qgac+j09xWcueNr7tkF85Yr3Ewv74sHY2hIwKaYT970nT8X1sTq9j4/IDzZe47FB4+ih95qVWJNVkg==}
+  '@yunlefun/auth@0.7.1':
+    resolution: {integrity: sha512-MXhFCOl82INhCxTSxuK3ewy2e29A4vzZfpJnyQc0iBCjHNbX7bjH3IPO/y1z3KCt6Zt7gbHyvA5nXq3L4e1Oow==}
+
+  '@yunlefun/types@0.2.2':
+    resolution: {integrity: sha512-nxoGGAj61wDYHy88gs3QBTcqSBDAla+IFuW9WnNzsKq/iwECybNGJVvLQ+/PWvCihq0obM8AspV05c2HnKlOGg==}
 
   '@yunlefun/utils@0.1.2':
     resolution: {integrity: sha512-Veaa5bENBxV73ICvQM1dByOJO85v7BfJ56JyUqMVw9JjVTphiqJRFl1X/cmxXv4JHdbLLg/yLgB7MMZgFX0klA==}
@@ -10062,9 +10065,12 @@ snapshots:
 
   '@xtuc/long@4.2.2': {}
 
-  '@yunlefun/auth@0.2.0':
+  '@yunlefun/auth@0.7.1':
     dependencies:
+      '@yunlefun/types': 0.2.2
       jose: 6.3.0
+
+  '@yunlefun/types@0.2.2': {}
 
   '@yunlefun/utils@0.1.2': {}
 
